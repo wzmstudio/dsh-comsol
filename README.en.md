@@ -13,6 +13,8 @@ A workbench for models, batch jobs, and results.</p>
 
 DSH COMSOL provides **32 MCP tools**. Open an `.mph` file to inspect parameters, run studies, and follow batch progress and results. The sidebar and MCP tools share the same working model and jobs.
 
+The main branch includes a local file picker for opening `.mph` models. [File picker guide (Chinese)](docs/USAGE.md#打开模型并求解)
+
 ## From model to results
 
 | Inspect the model and its parameters | Follow a batch solve |

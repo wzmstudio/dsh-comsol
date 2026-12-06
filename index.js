@@ -34,6 +34,13 @@ function proxy(req, res, runtime) {
   if (fetchSite && fetchSite !== 'same-origin' && fetchSite !== 'none') {
     return jsonError(res, 403, 'Open the COMSOL workbench from its DSH window.')
   }
+  if (decodedPath === '/api/files/list') {
+    const address = req.socket.remoteAddress || ''
+    const loopback = address === '::1' || /^(?:::ffff:)?127\./.test(address)
+    if (!loopback || req.headers.forwarded || req.headers['x-forwarded-for']) {
+      return jsonError(res, 403, 'Open DSH on the COMSOL machine to browse its files.')
+    }
+  }
 
   let port
   let token

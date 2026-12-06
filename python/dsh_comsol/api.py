@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import secrets
+import string
 import subprocess
 import time
 import traceback
@@ -64,6 +65,65 @@ def _prune_tree(tree: dict, session: Session) -> dict:
 
 def bump() -> None:
     STATE["rev"] = int(STATE["rev"]) + 1
+
+
+def list_files(path: str | None, default_root: Path) -> dict:
+    """List drives/folders/.mph files for the sidebar file browser.
+
+    The browser only needs a path (never file bytes); opening still goes through
+    ``/api/model/open`` on the daemon, so large models are not uploaded through
+    the WebView.  Directories are listed first; only ``.mph`` files are exposed
+    as openable entries, which keeps the dialog focused and avoids accidentally
+    selecting arbitrary data files.
+    """
+    drives = [f"{c}:\\" for c in string.ascii_uppercase if Path(f"{c}:\\").exists()]
+    raw = (path or "").strip().strip('"') or str(default_root)
+    try:
+        current = Path(raw).expanduser()
+        if current.is_file():
+            current = current.parent
+        current = current.resolve()
+    except Exception as exc:
+        raise ComsolError(f"Invalid folder path: {raw} ({exc})") from exc
+    entries: list[dict] = []
+    truncated = False
+    try:
+        with os.scandir(current) as it:
+            for item in it:
+                try:
+                    is_dir = item.is_dir(follow_symlinks=False)
+                    if not is_dir and not item.name.lower().endswith(".mph"):
+                        continue
+                    stat = item.stat(follow_symlinks=False)
+                    if len(entries) == 2000:
+                        truncated = True
+                        break
+                    entries.append({
+                        "name": item.name,
+                        "path": str(current / item.name),
+                        "is_dir": is_dir,
+                        "size": None if is_dir else int(stat.st_size),
+                        "modified": stat.st_mtime,
+                    })
+                except (OSError, ValueError):
+                    continue
+    except (FileNotFoundError, NotADirectoryError) as exc:
+        raise ComsolError(f"Folder not found: {current}") from exc
+    except PermissionError as exc:
+        raise ComsolError(f"Permission denied: {current}") from exc
+    except OSError as exc:
+        raise ComsolError(f"Cannot read folder: {current} ({exc})") from exc
+    entries.sort(key=lambda e: (not e["is_dir"], e["name"].casefold()))
+    parent = current.parent
+    return {
+        "path": str(current),
+        "parent": str(parent) if parent != current else None,
+        "drives": drives,
+        "home": str(Path.home()),
+        "default_root": str(default_root),
+        "entries": entries,
+        "truncated": truncated,
+    }
 
 
 def create_app(settings: Settings) -> FastAPI:
@@ -337,6 +397,11 @@ def create_app(settings: Settings) -> FastAPI:
     @app.get("/api/model/entities")
     def model_entities(geom: str | None = None):
         return A(lambda: exporter.entities(geom))
+
+    @app.get("/api/files/list")
+    def files_list(path: str | None = None):
+        """Browse local directories and .mph files for the open dialog."""
+        return list_files(path, settings.data_dir / "models")
 
     @app.post("/api/model/parameterize")
     def model_parameterize(body: dict = Body(default={})):

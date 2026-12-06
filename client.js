@@ -470,6 +470,23 @@ window.__ModuleLoader__.load({
       .dc-warnbox { display: flex; gap: 6px; align-items: flex-start; margin: 0 0 9px;
         padding: 6px 8px; border: 1px solid var(--dc-warn); border-radius: 3px;
         background: transparent; color: var(--dc-warn); font-size: 10.5px; line-height: 1.45; }
+      .dc-fb-path { font-family: var(--dc-mono); font-size: 10px; line-height: 1.45;
+        color: var(--dc-t2); word-break: break-all; padding: 5px 6px; margin: 6px 0;
+        background: var(--dc-layer1); border: 1px solid var(--dc-line); border-radius: 2px; }
+      .dc-fb-list { max-height: 300px; overflow: auto; border: 1px solid var(--dc-line);
+        border-radius: 2px; background: var(--dc-layer1); }
+      .dc-fb-row { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 28px;
+        padding: 3px 7px; border: 0; border-bottom: 1px solid var(--dc-line); background: transparent;
+        color: var(--dc-t1); text-align: left; cursor: pointer; font: inherit; }
+      .dc-fb-row:last-child { border-bottom: 0; }
+      .dc-fb-row:hover { background: var(--dc-hover); }
+      .dc-fb-row.sel { background: var(--dc-hover); color: var(--dc-live); }
+      .dc-fb-ico { flex: 0 0 auto; opacity: .75; display: inline-flex; }
+      .dc-fb-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+        white-space: nowrap; font-size: 11px; }
+      .dc-fb-meta { flex: 0 0 auto; font-family: var(--dc-mono); font-size: 9.5px; color: var(--dc-t3); }
+      .dc-fb-empty { padding: 18px 10px; text-align: center; font-size: 10.5px; color: var(--dc-t3); }
+      .dc-fb-drives { display: flex; flex-wrap: wrap; gap: 3px; margin: 0 0 5px; }
 
       /* -------------------------------------------------------- wide mode */
       @container dcw (min-width: 640px) {
@@ -838,9 +855,13 @@ window.__ModuleLoader__.load({
     function Modal(props) {
       const boxRef = useRef(null)
       const onClose = props.onClose
+      // Keep the latest callback without re-running the focus/key effect on every
+      // parent poll.  Re-running it stole focus from the path input every second.
+      const closeRef = useRef(onClose)
+      closeRef.current = onClose
       useEffect(() => {
         const onKey = (e) => {
-          if (e.key === 'Escape') { e.stopPropagation(); onClose() }
+          if (e.key === 'Escape') { e.stopPropagation(); closeRef.current() }
           if (e.key === 'Tab' && boxRef.current) {
             const list = boxRef.current.querySelectorAll('button, input, select, textarea, [tabindex]:not([tabindex="-1"])')
             if (!list.length) return
@@ -852,11 +873,15 @@ window.__ModuleLoader__.load({
         }
         document.addEventListener('keydown', onKey, true)
         const timer = setTimeout(() => {
-          const el = boxRef.current && boxRef.current.querySelector('input, select, textarea, button')
+          const box = boxRef.current
+          if (!box) return
+          // Never steal focus from an input the user already clicked.
+          if (box.contains(document.activeElement)) return
+          const el = box.querySelector('input, select, textarea') || box.querySelector('button')
           if (el) el.focus()
         }, 30)
         return () => { document.removeEventListener('keydown', onKey, true); clearTimeout(timer) }
-      }, [onClose])
+      }, [])
       return h('div', { className: 'dc-over', onMouseDown: (e) => { if (e.target === e.currentTarget) props.onClose() } },
         h('div', {
           className: 'dc-dlg', role: 'dialog', 'aria-modal': 'true',
@@ -2532,6 +2557,94 @@ window.__ModuleLoader__.load({
     }
 
     // --------------------------------------------------------------- dialogs
+    function FileBrowserDialog(props) {
+      const [path, setPath] = useState(props.startPath || '')
+      const [data, setData] = useState(null)
+      const [error, setError] = useState('')
+      const [loading, setLoading] = useState(false)
+      const [selected, setSelected] = useState(null)
+      const seq = useRef(0)
+      const load = useCallback(async (target) => {
+        const id = ++seq.current
+        setLoading(true)
+        setError('')
+        try {
+          const res = await get('/api/files/list?path=' + encodeURIComponent(target || ''))
+          if (id === seq.current) { setData(res); setSelected(null) }
+        } catch (exc) {
+          // Keep the previous folder visible on a bad path; replacing the whole
+          // list with an error made every navigation flash.
+          if (id === seq.current) setError(String(exc.message || exc))
+        } finally {
+          if (id === seq.current) setLoading(false)
+        }
+      }, [])
+      useEffect(() => { load(path) }, [path, load])
+      const go = (next) => { if (next && next !== path) { setPath(next); setSelected(null) } }
+      const sizeText = (n) => {
+        if (n == null) return ''
+        if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB'
+        if (n >= 1024) return (n / 1024).toFixed(1) + ' KB'
+        return n + ' B'
+      }
+      const dateText = (t) => {
+        if (!t) return ''
+        try { return new Date(t * 1000).toLocaleDateString() } catch (e) { return '' }
+      }
+      const entries = (data && data.entries) || []
+      const choose = (entry) => {
+        if (entry.is_dir) { go(entry.path); return }
+        setSelected(entry)
+      }
+      const confirm = () => {
+        if (selected) { props.onPick(selected.path); return }
+        setError('请选择一个 .mph 模型文件。')
+      }
+      const body = h('div', null,
+        h('div', { className: 'dc-fb-drives', 'aria-label': '磁盘' },
+          (data && data.drives || []).map((drive) => h(Btn, {
+            key: drive, kind: 'quiet', size: 'sm', 'data-t': 'fb-drive',
+            onClick: () => go(drive),
+          }, drive)),
+          data && data.home ? h(Btn, { kind: 'quiet', size: 'sm', 'data-t': 'fb-home', onClick: () => go(data.home) }, '主目录') : null),
+        h('div', { className: 'dc-row', style: { gap: 5 } },
+          h(Btn, {
+            kind: 'ghost', size: 'sm', 'data-t': 'fb-up', disabled: !data || !data.parent,
+            onClick: () => data && data.parent && go(data.parent),
+          }, '上一级'),
+          h('span', { className: 'dc-fb-path', style: { flex: '1 1 auto', margin: 0 } },
+            (data && data.path) || path || '…'),
+          loading ? h('span', { className: 'dc-hint', style: { flex: '0 0 auto' } }, '读取中…') : null),
+        error ? h('div', { className: 'dc-hint', style: { color: 'var(--dc-err)', margin: '0 0 5px' } }, error) : null,
+        h('div', { className: 'dc-fb-list', role: 'listbox', 'aria-label': '文件夹与 .mph 文件', 'data-t': 'fb-list', 'aria-busy': loading ? 'true' : undefined },
+          !data && loading ? h('div', { className: 'dc-fb-empty' }, '正在读取…')
+            : !data ? h('div', { className: 'dc-fb-empty', style: { color: 'var(--dc-err)' } }, error || '无法读取文件夹。')
+              : !entries.length ? h('div', { className: 'dc-fb-empty' }, '此文件夹中没有子文件夹或 .mph 文件。')
+                : entries.map((entry) => h('button', {
+                  key: entry.path, type: 'button', role: 'option',
+                  'aria-selected': selected && selected.path === entry.path ? 'true' : 'false',
+                  'data-t': entry.is_dir ? 'fb-dir' : 'fb-file',
+                  className: cx('dc-fb-row', selected && selected.path === entry.path && 'sel'),
+                  title: entry.path,
+                  onClick: () => choose(entry),
+                  onDoubleClick: () => { if (!entry.is_dir && !props.busy && !loading) props.onPick(entry.path) },
+                },
+                  h('span', { className: 'dc-fb-ico' }, entry.is_dir ? I.folder() : I.doc()),
+                  h('span', { className: 'dc-fb-name' }, entry.name),
+                  h('span', { className: 'dc-fb-meta' },
+                    entry.is_dir ? '文件夹' : [sizeText(entry.size), dateText(entry.modified)].filter(Boolean).join(' · '))))),
+        selected ? h('div', { className: 'dc-fb-path', style: { marginBottom: 0 } }, '已选择：' + selected.path) : null,
+        data && data.truncated ? h(Hint, { style: { marginTop: 6 } }, '条目过多，仅显示前 2000 项；请进入更具体的文件夹。') : null)
+      return h(Modal, {
+        title: '浏览模型文件', onClose: props.onClose,
+        footer: [
+          h(Btn, { key: 'c', kind: 'ghost', onClick: props.onClose }, '取消'),
+          h(Btn, { key: 'o', kind: 'primary', onClick: confirm, disabled: !selected || props.busy || loading, 'data-t': 'fb-open' },
+            selected ? '打开 ' + selected.name : '打开'),
+        ],
+      }, body)
+    }
+
     function TextDialog(props) {
       const [value, setValue] = useState(props.defaultValue || '')
       const [error, setError] = useState('')
@@ -2547,6 +2660,9 @@ window.__ModuleLoader__.load({
           props.onSaveFirst
             ? h(Btn, { key: 's', kind: 'ghost', onClick: () => props.onSaveFirst(String(value || '').trim()), disabled: props.busy }, '先保存')
             : null,
+          props.onBrowse
+            ? h(Btn, { key: 'b', kind: 'ghost', 'data-t': 'browse-files-footer', disabled: props.busy, onClick: props.onBrowse }, '在文件夹中打开')
+            : null,
           h(Btn, { key: 'c', kind: 'ghost', onClick: props.onClose }, '取消'),
           h(Btn, { key: 'o', kind: 'primary', onClick: submit, disabled: props.busy },
             props.busy ? '处理中…' : (props.confirmLabel || 'OK')),
@@ -2555,11 +2671,15 @@ window.__ModuleLoader__.load({
         h('form', { onSubmit: submit },
           props.warning ? h('div', { className: 'dc-warnbox' }, h('span', { style: { flex: '0 0 auto' } }, I.alert()), h('span', null, props.warning)) : null,
           h('p', null, props.body),
-          h('input', {
-            className: 'dc-in mono', style: { width: '100%' }, value,
-            'aria-label': props.title, placeholder: props.placeholder,
-            onChange: (e) => { setValue(e.target.value); if (error) setError('') },
-          }),
+          h('div', { className: 'dc-row', style: { gap: 5, flexWrap: 'nowrap' } },
+            h('input', {
+              className: 'dc-in mono', style: { flex: '1 1 auto', minWidth: 0 }, value,
+              'aria-label': props.title, placeholder: props.placeholder,
+              onChange: (e) => { setValue(e.target.value); if (error) setError('') },
+            }),
+            props.onBrowse
+              ? h(Btn, { kind: 'ghost', size: 'sm', 'data-t': 'browse-files', title: '在文件夹中浏览并选择 .mph', disabled: props.busy, onClick: props.onBrowse }, '浏览…')
+              : null),
           error ? h('div', { className: 'dc-hint', style: { color: 'var(--dc-err)', marginTop: 6 } }, error) : null,
           props.hint ? h(Hint, { style: { marginTop: 6 } }, props.hint) : null))
     }
@@ -4110,6 +4230,7 @@ window.__ModuleLoader__.load({
       })
       const [selection, setSelection] = useState(null)
       const [modal, setModal] = useState(null)
+      const [browse, setBrowse] = useState(null)
       const [busy, setBusy] = useState(false)
       const [notice, setNotice] = useState(null)
       const [dismissedError, setDismissedError] = useState(null)
@@ -4160,6 +4281,7 @@ window.__ModuleLoader__.load({
         try {
           await post('/api/model/open', { path })
           setModal(null)
+          setBrowse(null)
           notify('已打开 ' + basename(path))
           bump()
         } catch (exc) { notify(String(exc.message || exc), 'err') } finally { setBusy(false) }
@@ -4258,6 +4380,10 @@ window.__ModuleLoader__.load({
           warning: dirtyWarning,
           hint: '此前会话创建的模型通常位于 ' + dataDir + '\\models\\.',
           busy, onClose: () => setModal(null), onConfirm: doOpen,
+          onBrowse: () => {
+            setModal(null)
+            setBrowse({ startPath: dataDir ? dataDir + '\\models' : '' })
+          },
           onSaveFirst: model.dirty ? ((v) => saveFirstThen('open', v)) : null,
         }))
       } else if (modal && modal.type === 'save') {
@@ -4353,7 +4479,13 @@ window.__ModuleLoader__.load({
             onSolve: quickSolve,
           }))),
         h(Toast, { toast: notice, onDismiss: () => setNotice(null) }),
-        dialogs)
+        dialogs,
+        browse ? h(FileBrowserDialog, {
+          startPath: browse.startPath,
+          busy,
+          onClose: () => { setBrowse(null); setModal({ type: 'open' }) },
+          onPick: doOpen,
+        }) : null)
 
     }
 
