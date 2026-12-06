@@ -69,4 +69,4 @@ dsh --profile web
 
 ---
 
-<p align="right">社区支持：<a href="https://linux.do/">Linux Do</a></p>
+<p align="center">社区支持：<a href="https://linux.do/">Linux Do</a></p>

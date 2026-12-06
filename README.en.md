@@ -69,4 +69,4 @@ Data lives in `%LOCALAPPDATA%\dsh-comsol` by default. See `logs\setup.log` or `l
 
 ---
 
-<p align="right">Community support · <a href="https://linux.do/">Linux Do</a></p>
+<p align="center">Community support · <a href="https://linux.do/">Linux Do</a></p>
