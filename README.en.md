@@ -66,3 +66,7 @@ Data lives in `%LOCALAPPDATA%\dsh-comsol` by default. See `logs\setup.log` or `l
 - [User guide (Chinese)](docs/USAGE.md)
 - [Architecture and MCP tool reference (Chinese)](docs/DETAIL.md)
 - [MIT License](LICENSE)
+
+---
+
+<p align="right">Community support · <a href="https://linux.do/">Linux Do</a></p>

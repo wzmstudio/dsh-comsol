@@ -66,3 +66,7 @@ dsh --profile web
 - [使用说明](docs/USAGE.md) · 模型操作、结果导出、目录和排障
 - [架构与 MCP 工具](docs/DETAIL.md) · 连接方式、工具列表与结果语义
 - [MIT 许可证](LICENSE)
+
+---
+
+<p align="right">社区支持：<a href="https://linux.do/">Linux Do</a></p>
