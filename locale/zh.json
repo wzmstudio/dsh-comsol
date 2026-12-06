@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "COMSOL 仿真工作台",
+    "description": "Windows 上的 COMSOL Multiphysics 6.1 仿真工作台，提供右侧栏和 MCP 工具，支持模型编辑、批处理求解与结果浏览。自动定位已安装的 COMSOL 6.1 并准备 Python 环境。",
+    "detail": "docs/DETAIL.md"
+  }
+}

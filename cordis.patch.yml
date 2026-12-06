@@ -1,0 +1,3 @@
+- insert:
+    - id: dsh-comsol
+      name: '@wzmstudio/dsh-comsol'

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "COMSOL workbench",
+    "description": "COMSOL Multiphysics 6.1 workbench for Windows with MCP tools and a sidebar for models, batch solves, and results. Finds an installed COMSOL 6.1 and prepares Python automatically.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "name": "@wzmstudio/dsh-comsol",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "COMSOL Multiphysics 6.1 workbench for DeepSeek Harness with MCP tools and a sidebar for models, batch solves and results.",
+  "author": "Ziming Wang",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wzmstudio/dsh-comsol.git"
+  },
+  "homepage": "https://github.com/wzmstudio/dsh-comsol",
+  "bugs": "https://github.com/wzmstudio/dsh-comsol/issues",
+  "os": ["win32"],
+  "cpu": ["x64"],
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "runtime.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.en.md",
+    "docs/DETAIL.md",
+    "docs/USAGE.md",
+    "python/dsh_comsol/*.py",
+    "python/run_daemon.py",
+    "python/run_mcp.py",
+    "python/requirements.txt"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-slots"
+      ]
+    },
+    "manifestVersion": 1
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-mcp-client": "*"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-mcp-client": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=24.9.0",
+    "dsh": ">=0.2.2-rc.1 <0.3.0"
+  },
+  "license": "MIT"
+}
