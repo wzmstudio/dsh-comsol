@@ -4,6 +4,10 @@
 
 在 DeepSeek Harness 的右侧栏打开 COMSOL Multiphysics 6.1 工作台。AI 可以通过 MCP 工具读写模型、提交求解并提取结果。你可以在侧栏核对参数、任务进度和场图。
 
+![DSH COMSOL 工作台。深色侧栏展示带色标的三维温度场](docs/images/workbench-cover.png)
+
+[安装](#安装) · [工作台预览](#工作台) · [使用说明](docs/USAGE.md)
+
 ## 安装
 
 需要 **64 位 Windows、已安装的 COMSOL Multiphysics 6.1 和可用的 COMSOL 许可证**。DeepSeek Harness 的 Windows 桌面版和 `dsh web` 共用同一个插件包，已在 DSH `0.2.2-rc.5` 的 Web profile 验证。
@@ -24,6 +28,14 @@ dsh --profile web
 ```
 
 ## 工作台
+
+| 模型与参数 | 批处理任务 |
+| --- | --- |
+| <a href="docs/images/model.png"><img src="docs/images/model.png" width="420" alt="浅色模式的模型页，显示参数滑条、几何尺寸和模型树"></a> | <a href="docs/images/jobs.png"><img src="docs/images/jobs.png" width="420" alt="深色模式的任务页，显示一次实际批处理的阶段、进度与日志"></a> |
+
+![在结果页拖拽旋转三维温度场，查看网格表面与色标](docs/images/field-orbit.gif)
+
+[查看完整结果页截图](docs/images/results.png)
 
 - **模型**可以打开、保存 `.mph`，浏览模型树与网格，编辑参数和节点属性。
 - **任务**显示 COMSOL 批处理的阶段、已报告的进度、原始日志与残差，支持取消、重试和参数扫描。
