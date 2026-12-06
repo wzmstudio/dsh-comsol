@@ -1,20 +1,42 @@
-# DSH COMSOL
+# dsh-comsol
 
-[中文](README.md)
+<p align="center"><strong>Run COMSOL Multiphysics 6.1 inside the DeepSeek Harness sidebar</strong><br>
+A workbench for models, batch jobs, and results.</p>
 
-A COMSOL Multiphysics 6.1 workbench inside the DeepSeek Harness right sidebar. MCP tools let an agent work with models, run studies, and inspect results. The sidebar shows the same model and jobs.
+<p align="center">
+  <a href="#from-model-to-results"><img src="docs/images/workbench-cover.png" width="900" alt="DSH COMSOL cover with an interactive 3D temperature field in the dark sidebar"></a>
+</p>
 
-![DSH COMSOL workbench showing a 3D temperature field and its color scale in the dark sidebar](docs/images/workbench-cover.png)
+<p align="center">
+  <a href="#install">Quick start</a> · <a href="#from-model-to-results">Workbench preview</a> · <a href="README.md">中文</a>
+</p>
 
-[Install](#install) · [Workbench preview](#use-the-workbench)
+DSH COMSOL provides **32 MCP tools**. Open an `.mph` file to inspect parameters, run studies, and follow batch progress and results. The sidebar and MCP tools share the same working model and jobs.
+
+## From model to results
+
+| Inspect the model and its parameters | Follow a batch solve |
+| :--- | :--- |
+| <a href="docs/images/model.png"><img src="docs/images/model.png" width="440" alt="Model tab in light mode with geometry dimensions, a parameter slider, and the model tree"></a> | <a href="docs/images/jobs.png"><img src="docs/images/jobs.png" width="440" alt="Jobs tab in dark mode with the reported COMSOL stage, progress, cancel control, and log"></a> |
+| Browse the model tree and check which edits require a rebuild or a new solve. | COMSOL runs batch jobs in a separate process and reports their stages, progress, and logs to the sidebar. |
+
+![Rotating a 3D temperature field in the sidebar with its mesh and color scale visible](docs/images/field-orbit.gif)
+
+### Results
+
+Choose an expression, dataset, time step, or mode. Rotate, zoom, and clip the field in the sidebar, play transient results, render a native COMSOL PNG, or export CSV.
+
+<p align="center">
+  <a href="docs/images/results.png"><img src="docs/images/results.png" width="760" alt="Full Results tab with expression selection, PNG and CSV export, a 3D temperature field, a color scale, and view controls"></a>
+</p>
 
 ## Install
 
 You need **64-bit Windows, COMSOL Multiphysics 6.1, and a working COMSOL license**. The package is designed for DSH Desktop and the DSH web profile. It was tested on the `0.2.2-rc.5` web profile.
 
 1. In DSH, open **Plugins → Add plugin**, paste the release package URL, and install and enable the plugin.
-2. Fully quit and restart DSH. Open a session and choose **+ → COMSOL** in the right sidebar.
-3. First launch needs internet access. The plugin downloads and verifies its own Python runtime, installs its dependencies, and locates COMSOL 6.1 through Windows registration or `PATH`.
+2. Fully quit and restart DSH. Open a session and select **COMSOL** from the right sidebar.
+3. First launch needs internet access. The plugin downloads and verifies its own Python runtime, installs dependencies, and locates COMSOL 6.1 through Windows registration or `PATH`.
 
 ```text
 https://github.com/wzmstudio/dsh-comsol/releases/download/v0.1.0/wzmstudio-dsh-comsol-0.1.0.tgz
@@ -27,21 +49,20 @@ dsh plugin --profile web add https://github.com/wzmstudio/dsh-comsol/releases/do
 dsh --profile web
 ```
 
-## Use the workbench
+## Long jobs and meshing
 
-| Model and parameters | Batch jobs |
-| --- | --- |
-| <a href="docs/images/model.png"><img src="docs/images/model.png" width="420" alt="Model tab in light mode showing the parameter slider, geometry dimensions, and model tree"></a> | <a href="docs/images/jobs.png"><img src="docs/images/jobs.png" width="420" alt="Jobs tab in dark mode showing the stage, progress, and log of a COMSOL batch run"></a> |
+The mesh panel reports element and vertex counts, mesh quality, and element types. Run a large mesh build in the background and follow it from the **Jobs** tab.
 
-![Rotating a 3D temperature field in the Results tab with the mesh and color scale visible](docs/images/field-orbit.gif)
+<p align="center">
+  <a href="docs/images/ui-mesh-panel.png"><img src="docs/images/ui-mesh-panel.png" width="700" alt="Mesh panel with element and vertex counts, minimum and mean quality, and a background build control"></a>
+</p>
 
-[View the full Results tab screenshot](docs/images/results.png)
+Use `comsol_status` to check the connection and `comsol_help` for API guidance. For long operations, call `comsol_mesh(background=True)` or `comsol_python(..., background=True)`. The `comsol_python` tool runs local Python with your user permissions.
 
-- **Model** opens and saves `.mph` files and lets you inspect the model tree, edit parameters and node properties, and inspect the mesh.
-- **Jobs** shows batch solve stages, reported progress, original logs, and available residuals. Batch jobs can be cancelled or retried. Parameter sweeps are available through MCP.
-- **Results** lets you pick a dataset, time step, or mode, interact with a 3D field, render native COMSOL PNGs, and export CSV.
-- **MCP** exposes 32 tools. Start with `comsol_status` for connection status and `comsol_help` for API guidance.
+## Documentation
 
-Data lives in `%LOCALAPPDATA%\dsh-comsol` by default. If startup stalls, check `logs\setup.log` and `logs\daemon.log` there. Installations must be discoverable by MPh, and available physics interfaces depend on the COMSOL license. The MCP tool `comsol_python` executes local Python with your user's permissions.
+Data lives in `%LOCALAPPDATA%\dsh-comsol` by default. See `logs\setup.log` or `logs\daemon.log` for startup diagnostics. Available physics interfaces depend on the COMSOL license.
 
-The plugin source is available under the [MIT License](LICENSE).
+- [User guide (Chinese)](docs/USAGE.md)
+- [Architecture and MCP tool reference (Chinese)](docs/DETAIL.md)
+- [MIT License](LICENSE)
