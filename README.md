@@ -13,7 +13,7 @@ A COMSOL workbench inside DeepSeek Harness.</p>
 
 让 AI 通过 **32 个 MCP 工具**调用 COMSOL。打开 `.mph` 后，你可以在侧栏核对参数、运行研究，查看批处理进度和结果。侧栏与 MCP 共用同一个工作模型和任务列表。
 
-主分支支持在打开模型时浏览本机磁盘和文件夹。 [文件浏览说明](docs/USAGE.md#打开模型并求解)
+打开模型时可以浏览本机磁盘和文件夹。 [文件浏览说明](docs/USAGE.md#打开模型并求解)
 
 ## 从参数到结果
 
@@ -41,13 +41,13 @@ A COMSOL workbench inside DeepSeek Harness.</p>
 3. 第一次启动需要联网。插件会下载并校验 Python、安装依赖，然后从 Windows 注册表或 `PATH` 查找 COMSOL 6.1。
 
 ```text
-https://github.com/wzmstudio/dsh-comsol/releases/download/v0.1.0/wzmstudio-dsh-comsol-0.1.0.tgz
+https://github.com/wzmstudio/dsh-comsol/releases/download/v0.1.1/wzmstudio-dsh-comsol-0.1.1.tgz
 ```
 
 使用 DSH 命令行时，可以安装到 Web profile 并打开界面。
 
 ```powershell
-dsh plugin --profile web add https://github.com/wzmstudio/dsh-comsol/releases/download/v0.1.0/wzmstudio-dsh-comsol-0.1.0.tgz
+dsh plugin --profile web add https://github.com/wzmstudio/dsh-comsol/releases/download/v0.1.1/wzmstudio-dsh-comsol-0.1.1.tgz
 dsh --profile web
 ```
 

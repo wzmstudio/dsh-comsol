@@ -55,6 +55,8 @@ function proxy(req, res, runtime) {
 
   const headers = { ...req.headers, 'x-dsh-comsol-token': token }
   delete headers.host
+  delete headers.authorization
+  delete headers.cookie
   const upstream = http.request(
     { host: '127.0.0.1', port, path: target.pathname + target.search,
       method: req.method, headers, timeout: 900_000 },
@@ -77,11 +79,27 @@ export function apply(ctx) {
     || join(process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local'), 'dsh-comsol'))
   const runtime = { message: 'Preparing the local COMSOL runtime.' }
 
-  ctx.inject(['webServer'], scoped => {
+  ctx.inject(['webServer', 'connection'], scoped => {
     scoped.effect(() => scoped.webServer.register({
       kind: 'prefix',
       path: route,
-      handler: (req, res) => proxy(req, res, runtime),
+      auth: 'required',
+      handler: (req, res, peer) => {
+        // Older WebServer versions do not pass a peer to custom handlers.
+        if (!peer) {
+          if (typeof scoped.connection.requestRejection !== 'function') {
+            return jsonError(res, 503, 'DSH request admission is unavailable.')
+          }
+          const status = scoped.connection.requestRejection(req)
+          if (status !== undefined) {
+            const message = status === 401
+              ? 'Sign in to DeepSeek Harness to use COMSOL.'
+              : 'Open the COMSOL workbench from a trusted DSH window.'
+            return jsonError(res, status, message)
+          }
+        }
+        return proxy(req, res, runtime)
+      },
     }))
   })
 

@@ -1,6 +1,6 @@
 {
   "name": "@wzmstudio/dsh-comsol",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "COMSOL Multiphysics 6.1 workbench for DeepSeek Harness with MCP tools and a sidebar for models, batch solves and results.",
   "author": "Ziming Wang",

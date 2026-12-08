@@ -13,7 +13,7 @@ A workbench for models, batch jobs, and results.</p>
 
 DSH COMSOL provides **32 MCP tools**. Open an `.mph` file to inspect parameters, run studies, and follow batch progress and results. The sidebar and MCP tools share the same working model and jobs.
 
-The main branch includes a local file picker for opening `.mph` models. [File picker guide (Chinese)](docs/USAGE.md#打开模型并求解)
+Open local `.mph` models with the file picker. [File picker guide (Chinese)](docs/USAGE.md#打开模型并求解)
 
 ## From model to results
 
@@ -41,13 +41,13 @@ You need **64-bit Windows, COMSOL Multiphysics 6.1, and a working COMSOL license
 3. First launch needs internet access. The plugin downloads and verifies its own Python runtime, installs dependencies, and locates COMSOL 6.1 through Windows registration or `PATH`.
 
 ```text
-https://github.com/wzmstudio/dsh-comsol/releases/download/v0.1.0/wzmstudio-dsh-comsol-0.1.0.tgz
+https://github.com/wzmstudio/dsh-comsol/releases/download/v0.1.1/wzmstudio-dsh-comsol-0.1.1.tgz
 ```
 
 For the DSH command line, install into the web profile and launch it.
 
 ```powershell
-dsh plugin --profile web add https://github.com/wzmstudio/dsh-comsol/releases/download/v0.1.0/wzmstudio-dsh-comsol-0.1.0.tgz
+dsh plugin --profile web add https://github.com/wzmstudio/dsh-comsol/releases/download/v0.1.1/wzmstudio-dsh-comsol-0.1.1.tgz
 dsh --profile web
 ```
 
