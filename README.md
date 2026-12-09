@@ -36,20 +36,18 @@ A COMSOL workbench inside DeepSeek Harness.</p>
 
 需要 **64 位 Windows、COMSOL Multiphysics 6.1 和可用的 COMSOL 许可证**。安装包适用于 DSH 桌面版与 `dsh web`，已在 DSH `0.2.2-rc.5` 的 Web profile 验证。
 
-1. 打开 DSH 的 **插件 → 添加插件**，粘贴下方发行包链接，安装并启用。
+1. 打开 DSH 的 **插件 → 添加插件**，输入 `@albertwang08/dsh-comsol`，安装并启用。
 2. 彻底退出并重启 DSH。打开一个会话，从右侧栏的入口选择 **COMSOL**。
 3. 第一次启动需要联网。插件会下载并校验 Python、安装依赖，然后从 Windows 注册表或 `PATH` 查找 COMSOL 6.1。
-
-```text
-https://github.com/wzmstudio/dsh-comsol/releases/download/v0.1.1/wzmstudio-dsh-comsol-0.1.1.tgz
-```
 
 使用 DSH 命令行时，可以安装到 Web profile 并打开界面。
 
 ```powershell
-dsh plugin --profile web add https://github.com/wzmstudio/dsh-comsol/releases/download/v0.1.1/wzmstudio-dsh-comsol-0.1.1.tgz
+dsh plugin --profile web add @albertwang08/dsh-comsol
 dsh --profile web
 ```
+
+从旧的 GitHub 安装包切换时，在同一个 DSH profile 移除 `@wzmstudio/dsh-comsol`，再安装 npm 版。可以继续从原数据目录打开已保存的模型。 [GitHub 安装包（v0.1.1）](https://github.com/wzmstudio/dsh-comsol/releases/tag/v0.1.1)
 
 ## 长任务与网格
 

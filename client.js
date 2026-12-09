@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: '@wzmstudio/dsh-comsol',
+  id: '@albertwang08/dsh-comsol',
   factory(require) {
     const React = require('react')
     const h = React.createElement
@@ -4511,6 +4511,7 @@ window.__ModuleLoader__.load({
       }))
 
     function apply(ctx) {
+      // Keep the same tab identity when users switch from the GitHub package.
       const id = '@wzmstudio/dsh-comsol'
       const slot = 'sidebar.right.pane.tab'
       ctx.effect(() => ctx.sidebarRightTabs.register({

@@ -36,20 +36,18 @@ Choose an expression, dataset, time step, or mode. Rotate, zoom, and clip the fi
 
 You need **64-bit Windows, COMSOL Multiphysics 6.1, and a working COMSOL license**. The package is designed for DSH Desktop and the DSH web profile. It was tested on the `0.2.2-rc.5` web profile.
 
-1. In DSH, open **Plugins → Add plugin**, paste the release package URL, and install and enable the plugin.
+1. In DSH, open **Plugins → Add plugin**, enter `@albertwang08/dsh-comsol`, and install and enable the plugin.
 2. Fully quit and restart DSH. Open a session and select **COMSOL** from the right sidebar.
 3. First launch needs internet access. The plugin downloads and verifies its own Python runtime, installs dependencies, and locates COMSOL 6.1 through Windows registration or `PATH`.
-
-```text
-https://github.com/wzmstudio/dsh-comsol/releases/download/v0.1.1/wzmstudio-dsh-comsol-0.1.1.tgz
-```
 
 For the DSH command line, install into the web profile and launch it.
 
 ```powershell
-dsh plugin --profile web add https://github.com/wzmstudio/dsh-comsol/releases/download/v0.1.1/wzmstudio-dsh-comsol-0.1.1.tgz
+dsh plugin --profile web add @albertwang08/dsh-comsol
 dsh --profile web
 ```
+
+To switch from the earlier GitHub package, remove `@wzmstudio/dsh-comsol` from the same DSH profile before installing the npm package. Open saved models from your existing data directory. [GitHub package (v0.1.1)](https://github.com/wzmstudio/dsh-comsol/releases/tag/v0.1.1)
 
 ## Long jobs and meshing
 

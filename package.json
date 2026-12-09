@@ -1,6 +1,6 @@
 {
-  "name": "@wzmstudio/dsh-comsol",
-  "version": "0.1.1",
+  "name": "@albertwang08/dsh-comsol",
+  "version": "0.1.2",
   "type": "module",
   "description": "COMSOL Multiphysics 6.1 workbench for DeepSeek Harness with MCP tools and a sidebar for models, batch solves and results.",
   "author": "Ziming Wang",
@@ -59,6 +59,10 @@
   "engines": {
     "node": ">=24.9.0",
     "dsh": ">=0.2.2-rc.1 <0.3.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "license": "MIT"
 }
